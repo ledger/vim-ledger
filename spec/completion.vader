@@ -1,0 +1,41 @@
+Execute (Completion reads the active journal when two files are open):
+  let journal_dir = tempname() . ' ledger'
+  call mkdir(journal_dir)
+  let first = journal_dir . '/first.ledger'
+  let second = journal_dir . '/second.ledger'
+  call writefile(['2026/01/01 First Payee', '    Assets:First  1 EUR', '    Equity:Opening'], first)
+  call writefile(['2026/01/01 Second Payee', '    Assets:Second  1 EUR', '    Equity:Opening'], second)
+  try
+    execute 'edit ' . fnameescape(first)
+    let first_accounts = getcompletion('Balance Assets:', 'cmdline')
+    execute 'edit ' . fnameescape(second)
+    let second_accounts = getcompletion('Balance Assets:', 'cmdline')
+    let second_payees = getcompletion('Balance @Second', 'cmdline')
+    execute 'buffer ' . bufnr(first)
+    let first_payees = getcompletion('Balance @First', 'cmdline')
+    let b:ledger_main = second
+    let main_accounts = getcompletion('Balance Assets:', 'cmdline')
+    AssertEqual ['Assets:First'], first_accounts
+    AssertEqual ['Assets:Second'], second_accounts
+    AssertEqual ['@Second\ Payee'], second_payees
+    AssertEqual ['@First\ Payee'], first_payees
+    AssertEqual ['Assets:Second'], main_accounts
+  finally
+    execute 'bwipeout! ' . bufnr(first) . ' ' . bufnr(second)
+    call delete(journal_dir, 'rf')
+  endtry
+
+Execute (A global or buffer command overrides the default accounts command):
+  let journal = tempname() . '.ledger'
+  let g:ledger_accounts_cmd = 'echo Assets:Global'
+  try
+    execute 'edit ' . fnameescape(journal)
+    let global_accounts = getcompletion('Balance Assets:', 'cmdline')
+    let b:ledger_accounts_cmd = 'echo Assets:Buffer'
+    let buffer_accounts = getcompletion('Balance Assets:', 'cmdline')
+    AssertEqual ['Assets:Global'], global_accounts
+    AssertEqual ['Assets:Buffer'], buffer_accounts
+  finally
+    unlet g:ledger_accounts_cmd
+    execute 'bwipeout! ' . bufnr(journal)
+  endtry

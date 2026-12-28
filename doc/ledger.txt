@@ -311,17 +311,17 @@ behaviour of the ledger filetype.
 
 * To use a custom external system command to generate a list of account names
   for completion, set the following. If g:ledger_bin is set, this will default
-  to running that command with arguments to parse the current file using the
-  accounts subcommand (works with ledger or hledger), otherwise it will parse
-  the postings in the current file itself.
+  to running that command on the file selected by ledger_main for the current
+  buffer using the accounts subcommand (works with ledger or hledger). Otherwise
+  it will parse the postings in the current file itself.
 
 	let g:ledger_accounts_cmd = 'ledger accounts'
 
 * To use a custom external system command to generate a list of descriptions
   for completion, set the following. If g:ledger_bin is set, this will default
-  to running that command with arguments to parse the current file using the
-  descriptions subcommand (works with ledger or hledger), otherwise it will
-  parse the transactions in the current file itself.
+  to running that command on the file selected by ledger_main for the current
+  buffer using the descriptions subcommand (works with ledger or hledger).
+  Otherwise it will parse the transactions in the current file itself.
 
 	let g:ledger_descriptions_cmd = 'ledger payees'
 

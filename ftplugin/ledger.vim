@@ -288,9 +288,18 @@ function! s:collect_completion_data()
   return cache
 endfunction
 
+function! s:run_completion_command(setting, args) abort
+  if has_key(b:, a:setting)
+    return split(system(b:{a:setting}), '\n')
+  endif
+  let command = b:ledger_bin . ' -f ' . shellescape(expand(b:ledger_main)) . ' ' . a:args
+  return split(system(command), '\n')
+endfunction
+
 function! s:get_accounts_list()
   if b:ledger_bin !=# v:false
-    return split(system(b:ledger_accounts_cmd), '\n')
+    let args = b:ledger_is_hledger ? 'accounts --forecast' : 'accounts --add-budget'
+    return s:run_completion_command('ledger_accounts_cmd', args)
   else
     return ledger#declared_accounts()
   endif
@@ -298,7 +307,8 @@ endfunction
 
 function! s:get_descriptions_list()
   if b:ledger_bin !=# v:false
-    return split(system(b:ledger_descriptions_cmd), '\n')
+    let args = b:ledger_is_hledger ? 'descriptions' : 'payees'
+    return s:run_completion_command('ledger_descriptions_cmd', args)
   else
     let transactions = ledger#transactions()
     let descriptions = []

@@ -54,26 +54,6 @@ if !exists('g:ledger_fillstring')
   let g:ledger_fillstring = ' '
 endif
 
-if !exists('g:ledger_accounts_cmd')
-  if exists('g:ledger_bin')
-    if g:ledger_is_hledger
-      let g:ledger_accounts_cmd = g:ledger_bin . ' -f ' . shellescape(expand(g:ledger_main)) . ' accounts --forecast'
-    else
-      let g:ledger_accounts_cmd = g:ledger_bin . ' -f ' . shellescape(expand(g:ledger_main)) . ' accounts --add-budget'
-    endif
-  endif
-endif
-
-if !exists('g:ledger_descriptions_cmd')
-  if exists('g:ledger_bin')
-    if g:ledger_is_hledger
-      let g:ledger_descriptions_cmd = g:ledger_bin . ' -f ' . shellescape(expand(g:ledger_main)) . ' descriptions'
-    else
-      let g:ledger_descriptions_cmd = g:ledger_bin . ' -f ' . shellescape(expand(g:ledger_main)) . ' payees'
-    endif
-  endif
-endif
-
 if !exists('g:ledger_decimal_sep')
   let g:ledger_decimal_sep = '.'
 endif
@@ -172,7 +152,6 @@ function! ledger#init() abort
   endif
 
   let settings = [
-    \ 'ledger_accounts_cmd',
     \ 'ledger_accounts_spell',
     \ 'ledger_align_at',
     \ 'ledger_align_commodity',
@@ -185,7 +164,6 @@ function! ledger#init() abort
     \ 'ledger_date_format',
     \ 'ledger_decimal_sep',
     \ 'ledger_default_commodity',
-    \ 'ledger_descriptions_cmd',
     \ 'ledger_detailed_first',
     \ 'ledger_exact_only',
     \ 'ledger_extra_options',
@@ -213,6 +191,11 @@ function! ledger#init() abort
     endif
   endfor
 
+  for setting in ['ledger_accounts_cmd', 'ledger_descriptions_cmd']
+    if !has_key(b:, setting) && has_key(g:, setting)
+      let b:{setting} = g:{setting}
+    endif
+  endfor
 endfunction
 
 " vim:ts=2:sw=2:sts=2:foldmethod=marker
